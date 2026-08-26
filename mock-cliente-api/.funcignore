@@ -1,0 +1,13 @@
+.git*
+.venv
+.python_packages
+__pycache__
+.pytest_cache
+tests
+*.pyc
+local.settings.json
+run_local.py
+requirements-dev.txt
+pytest.ini
+README.md
+openapi.yaml
