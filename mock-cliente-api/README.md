@@ -97,8 +97,7 @@ az ad sp create-for-rbac --name gh-mock-cliente-api \
 ```
 
 2. En el repositorio, agrega el secreto `AZURE_CREDENTIALS` con el JSON resultante.
-3. Opcional (OIDC): secretos `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` y `AZURE_SUBSCRIPTION_ID`.
-4. Ejecuta el workflow **Mock Cliente API** (Actions → Run workflow).
+3. En Actions, ejecuta el workflow **Mock Cliente API** (Run workflow). El deploy solo corre con `workflow_dispatch`, no en cada push.
 
 Al terminar, el endpoint queda en:
 
