@@ -1,0 +1,209 @@
+openapi: 3.0.3
+info:
+  title: Mock Cliente API
+  version: 1.0.0
+  description: |
+    API mock de consulta de cliente. No consulta sistemas reales.
+
+    El contrato de entrada acepta `contrato` y/o `rfccliente` (ambos opcionales).
+    Siempre responde con un cliente ficticio y el correo fijo del vendedor
+    `julio.morales@gcg.com.mx`.
+  contact:
+    name: Julio Morales
+    email: julio.morales@gcg.com.mx
+servers:
+  - url: http://localhost:8080/api
+    description: Servidor local (python run_local.py)
+  - url: https://{functionApp}.azurewebsites.net/api
+    description: Azure Functions
+    variables:
+      functionApp:
+        default: func-mockcliente
+paths:
+  /health:
+    get:
+      operationId: healthCheck
+      summary: Estado del servicio
+      tags: [Salud]
+      responses:
+        "200":
+          description: Servicio disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [estatus, servicio]
+                properties:
+                  estatus:
+                    type: string
+                    example: ok
+                  servicio:
+                    type: string
+                    example: mock-cliente-api
+  /cliente:
+    get:
+      operationId: consultarClienteGet
+      summary: Consultar cliente (query string)
+      tags: [Cliente]
+      parameters:
+        - $ref: "#/components/parameters/ContratoQuery"
+        - $ref: "#/components/parameters/RfcClienteQuery"
+      responses:
+        "200":
+          $ref: "#/components/responses/ClienteMock"
+    post:
+      operationId: consultarClientePost
+      summary: Consultar cliente (JSON)
+      tags: [Cliente]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsultaClienteRequest"
+            examples:
+              porContrato:
+                summary: Solo contrato
+                value:
+                  contrato: "CT-2026-000184"
+              porRfc:
+                summary: Solo RFC
+                value:
+                  rfccliente: "IVM850315K69"
+              ambos:
+                summary: Contrato y RFC
+                value:
+                  contrato: "CT-2026-000184"
+                  rfccliente: "IVM850315K69"
+              vacio:
+                summary: Sin filtros (ambos opcionales)
+                value: {}
+      responses:
+        "200":
+          $ref: "#/components/responses/ClienteMock"
+components:
+  parameters:
+    ContratoQuery:
+      name: contrato
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Número de contrato del cliente
+    RfcClienteQuery:
+      name: rfccliente
+      in: query
+      required: false
+      schema:
+        type: string
+      description: RFC del cliente
+  responses:
+    ClienteMock:
+      description: Datos ficticios de cliente y vendedor fijo
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ConsultaClienteResponse"
+          example:
+            esMock: true
+            criterioBusqueda:
+              contrato: "CT-2026-000184"
+              rfccliente: "IVM850315K69"
+            cliente:
+              id: "CLI-1001"
+              nombre: "María Fernanda Castillo Reyes"
+              razonSocial: "Industrias del Valle de México S.A. de C.V."
+              rfc: "IVM850315K69"
+              contrato: "CT-2026-000184"
+              email: "maria.castillo@industriasvalle-demo.mx"
+              telefono: "+52 55 5123 7788"
+              estatus: Activo
+              segmento: Empresarial
+              limiteCredito: 250000.0
+              moneda: MXN
+              direccion:
+                calle: "Paseo de la Reforma 505, Piso 12"
+                colonia: Cuauhtémoc
+                ciudad: "Ciudad de México"
+                estado: CDMX
+                codigoPostal: "06500"
+                pais: México
+            vendedor:
+              nombre: "Julio Morales"
+              correo: julio.morales@gcg.com.mx
+              puesto: "Ejecutivo de cuenta"
+  schemas:
+    ConsultaClienteRequest:
+      type: object
+      additionalProperties: true
+      properties:
+        contrato:
+          type: string
+          description: Número de contrato (opcional)
+          example: "CT-2026-000184"
+        rfccliente:
+          type: string
+          description: RFC del cliente (opcional). También se acepta rfcCliente o rfc.
+          example: "IVM850315K69"
+    ConsultaClienteResponse:
+      type: object
+      required: [esMock, criterioBusqueda, cliente, vendedor]
+      properties:
+        esMock:
+          type: boolean
+        criterioBusqueda:
+          type: object
+          properties:
+            contrato:
+              type: string
+              nullable: true
+            rfccliente:
+              type: string
+              nullable: true
+        cliente:
+          $ref: "#/components/schemas/Cliente"
+        vendedor:
+          $ref: "#/components/schemas/Vendedor"
+    Cliente:
+      type: object
+      required: [id, nombre, rfc, contrato]
+      properties:
+        id:
+          type: string
+        nombre:
+          type: string
+        razonSocial:
+          type: string
+        rfc:
+          type: string
+        contrato:
+          type: string
+        email:
+          type: string
+          format: email
+        telefono:
+          type: string
+        estatus:
+          type: string
+        segmento:
+          type: string
+        limiteCredito:
+          type: number
+        moneda:
+          type: string
+        direccion:
+          type: object
+          additionalProperties: true
+    Vendedor:
+      type: object
+      required: [nombre, correo]
+      properties:
+        nombre:
+          type: string
+          example: Julio Morales
+        correo:
+          type: string
+          format: email
+          example: julio.morales@gcg.com.mx
+        puesto:
+          type: string
